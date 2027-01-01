@@ -1,4 +1,4 @@
-// Biscuit, the cat tutor. Everything the character says is in this file, so the name, tone
+// Momo, the cat tutor. Everything the character says is in this file, so the name, tone
 // and lines can be changed in one place.
 //
 // The app uses two things:
@@ -10,7 +10,7 @@
 const pick = list => list[Math.floor(Math.random() * list.length)];
 
 const Coach = {
-  name: 'Biscuit',
+  name: 'Momo',
   lines: {
     right: ['Isso mesmo.', 'Certinho.', 'Muito bem.', 'Você lembrou. Meus bigodes até tremeram.'],
     helped: ['Certo, com uma ajudinha. Eu trago essa palavra de volta amanhã.'],

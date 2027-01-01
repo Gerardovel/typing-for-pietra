@@ -21,7 +21,7 @@ const marked = (target, said) => { const hit = matchWords(target, said); return 
 
 // ---------- shared pieces ----------
 const listen = (text, label = 'Ouvir') => Speech.canListen ? `<span class="listen"><button class="soft" data-say="${esc(text)}">${label}</button><button class="soft" data-say="${esc(text)}" data-slow="1">Devagar</button></span>` : '';
-const bubble = (line, big) => `<div class="bubble${big ? ' big' : ''}">${big ? '' : '<img src="assets/biscuit-face.svg" alt="" width="64" height="64">'}<div><p>${esc(line.pt)}</p>${line.en ? `<p class="en" lang="en">${esc(line.en)}</p>${listen(line.en)}` : ''}</div></div>`;
+const bubble = (line, big) => `<div class="bubble${big ? ' big' : ''}">${big ? '' : '<img src="assets/momo-face.svg" alt="" width="64" height="64">'}<div><p>${esc(line.pt)}</p>${line.en ? `<p class="en" lang="en">${esc(line.en)}</p>${listen(line.en)}` : ''}</div></div>`;
 const feedback = (kind, html) => { const f = $('#feedback'); f.className = kind; f.innerHTML = html; };
 const TYPED = 'autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" lang="en"';
 const LEVEL = { new: 'Nova', growing: 'Aprendendo', known: 'Já sei' };
@@ -46,7 +46,7 @@ function home() {
   const lesson = `<a class="${due.length ? 'button second' : 'button'}" href="#${go.id}-${step[0]}">${step[0] === 'meet' ? 'Começar' : 'Continuar'} "${esc(go.pt)}"</a>`;
   main.innerHTML = `<section class="hero"><div><h1>Vamos praticar inglês?</h1>${bubble(line, true)}
     <p class="row">${due.length ? `<a class="button" href="#review">Rever ${count(due.length, 'palavra', 'palavras')}</a>` : ''}${lesson}</p></div>
-    <img src="assets/biscuit.svg" alt="Biscuit, um gato preto, com as patas em um teclado" width="600" height="440"></section>
+    <img src="assets/momo.svg" alt="Momo, um gato preto, com as patas em um teclado" width="600" height="440"></section>
     <section class="band chat" id="chat"></section>
     <section class="topics">${TOPICS.map(t => `<div class="topic ${t.id}"><h2>${t.pt}<span lang="en">${t.en}</span></h2><ul>${t.lessons.map(l => {
       const n = STEPS.filter(([s]) => Store.done(l.id, s)).length;
@@ -56,7 +56,7 @@ function home() {
 function hello() {
   main.innerHTML = `<section class="hero"><div><h1>Oi! Eu sou o ${Coach.name}.</h1><p>Vou praticar inglês com você e lembrar das palavras que você aprender. Como você se chama?</p>
     <form id="nameform"><label for="name">Seu nome</label><div class="row"><input id="name" maxlength="40" autocomplete="given-name" required><button class="button">Começar</button></div></form></div>
-    <img src="assets/biscuit.svg" alt="Biscuit, um gato preto, com as patas em um teclado" width="600" height="440"></section>`;
+    <img src="assets/momo.svg" alt="Momo, um gato preto, com as patas em um teclado" width="600" height="440"></section>`;
   $('#nameform').onsubmit = e => { e.preventDefault(); const n = $('#name').value.trim(); if (n) { D().name = n; Store.save(); home(); main.focus(); } };
 }
 function chat() {

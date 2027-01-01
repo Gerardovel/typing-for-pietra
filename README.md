@@ -1,6 +1,6 @@
 # Typing for Pietra
 
-An English practice website for beginners, explained in Brazilian Portuguese. Biscuit, a cat tutor, remembers the words and brings them back before they are forgotten.
+An English practice website for beginners, explained in Brazilian Portuguese. Momo, a cat tutor, remembers the words and brings them back before they are forgotten.
 
 Each lesson has six words and five steps: meet the words, type, spell, speak and write. Words then go to a notebook with meanings in English and Portuguese, and come back for review after 1, 2, 4, 8, 16 and 35 days. A missed word starts again.
 
@@ -19,12 +19,12 @@ Then open http://localhost:8000. To host it, serve this folder as it is over HTT
 | To change | Edit |
 | --- | --- |
 | Lessons, words, translations | `data/lessons.js`, then run `node scripts/check-content.mjs` |
-| Biscuit's name, lines and conversations | `js/coach.js` |
+| Momo's name, lines and conversations | `js/coach.js` |
 | Review timing and saved progress | `js/store.js` |
 | Voice and microphone | `js/speech.js` |
 | Screens and exercises | `js/app.js` |
 | Colours and sizes | `styles.css` |
-| The drawing of Biscuit | `assets/` (two files, same drawing) |
+| The drawing of Momo | `assets/` (two files, same drawing) |
 
 Changing an English word in `data/lessons.js` also resets its progress, because the word is its own id.
 
@@ -34,4 +34,4 @@ Changing an English word in `data/lessons.js` also resets its progress, because 
 - Speaking practice needs Chrome, Edge or Safari, permission for the microphone and an HTTPS address. Without them, the step becomes "listen and repeat".
 - The browser's speech recognition may send the recorded audio to the browser's maker to turn it into text. This site does not store audio.
 - Free writing is saved but the grammar is not corrected.
-- Free AI chat with Biscuit can be added later. It needs a small server to keep the API key secret, so never put a key in these files.
+- Free AI chat with Momo can be added later. It needs a small server to keep the API key secret, so never put a key in these files.
