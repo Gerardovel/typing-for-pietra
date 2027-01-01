@@ -36,7 +36,14 @@ const RULES = {
   name: 'Nome próprio, por isso começa com maiúscula.',
 };
 const GRAMMAR = {
-  // history-1
+  // history-renaissance
+  painter: 'Leonardo=@name | was=@was(Leonardo) | a=@a | painter=@noun(pintor). Em inglês a profissão leva "a": "was a painter". | and=@and | an=Artigo: "um, uma". Usa-se "an" antes de som de vogal: "an inventor". Antes de consoante seria "a". | inventor=@noun(inventor)',
+  portrait: 'The=Artigo. Nomes de quadros famosos podem levar "the": "the Mona Lisa". | Mona=@name | Lisa=@name | is=@is(the Mona Lisa) | a=@a | small=@adj(pequeno) | portrait=@noun(retrato)',
+  ceiling: 'Michelangelo=@name | painted=@ed(paint) | the=@the | ceiling=@noun(teto) | of=@of | a=@a | chapel=@noun(capela)',
+  sculptor: 'The=@the | sculptor=@noun(escultor) | worked=@ed(work) | with=@with | white=@adj(branco) | marble=@mass(mármore)',
+  merchant: 'A=@a | rich=@adj(rico) | merchant=@noun(comerciante) | paid=@irregular(pay) | for="Por". Em inglês diz-se "pay for" alguma coisa. | the=@the | painting=@noun(quadro, pintura)',
+  genius: 'People="Pessoas". É o plural irregular de "person", por isso não leva "-s". | called=@ed(call) | him="Ele, o", quando recebe a ação. Vem depois do verbo. Antes do verbo seria "he". | a=@a | genius=@noun(gênio)',
+  // history-1 (retired)
   king: 'The=@the | king=@noun(rei) | lived=@ed(live) | in=@in | a=@a | big=@adj(grande) | palace=@noun(palácio)',
   queen: 'Cleopatra=@name | was=@was(Cleopatra) | a=@a | famous=@adj(famosa) | queen=@noun(rainha) | of=@of | Egypt=@name',
   pyramid: 'Workers=@plural(worker) | built=@irregular(build) | the=@the | pyramid=@noun(pirâmide) | with=@with | heavy=@adj(pesadas) | stones=@plural(stone)',

@@ -5,8 +5,10 @@ const dateKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, 
 const today = () => dateKey(new Date());
 const inDays = n => { const d = new Date(); d.setHours(12); d.setDate(d.getDate() + n); return dateKey(d); };
 
-const LESSONS = TOPICS.flatMap(t => t.lessons.map(l => ({ ...l, topic: t,
-  words: l.words.map(([en, pt, defEn, defPt, exEn, exPt]) => ({ id: en, en, pt, defEn, defPt, exEn, exPt, topic: t })) })));
+const readLesson = (l, topic) => ({ ...l, topic,
+  words: l.words.map(([en, pt, defEn, defPt, exEn, exPt]) => ({ id: en, en, pt, defEn, defPt, exEn, exPt, topic })) });
+const LESSONS = TOPICS.flatMap(t => t.lessons.map(l => readLesson(l, t)));
+const RETIRED_WORDS = RETIRED.flatMap(l => readLesson(l, TOPICS.find(t => t.id === l.topic)).words);
 
 const Store = {
   data: null,
@@ -22,7 +24,7 @@ const Store = {
   },
   practised() { if (!this.data.days.includes(today())) this.data.days.push(today()); this.save(); },
 
-  allWords() { return [...LESSONS.flatMap(l => l.words), ...this.data.own]; },
+  allWords() { return [...LESSONS.flatMap(l => l.words), ...RETIRED_WORDS.filter(w => this.data.words[w.id]), ...this.data.own]; },
   notebook() { return this.allWords().filter(w => this.data.words[w.id]); },
   due() { return this.notebook().filter(w => this.data.words[w.id].due <= today()); },
   level(w) { const n = this.data.words[w.id]?.level ?? 0; return n >= 4 ? 'known' : n >= 1 ? 'growing' : 'new'; },

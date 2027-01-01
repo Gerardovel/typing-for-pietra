@@ -4,15 +4,15 @@
 // The example sentence must contain the word. Run `node scripts/check-content.mjs` after editing.
 const TOPICS = [
   { id: 'history', en: 'History', pt: 'História', lessons: [
-    { id: 'history-1', en: 'Ancient Egypt', pt: 'Egito Antigo',
-      promptEn: 'What would you like to see in Egypt?', promptPt: 'O que você gostaria de ver no Egito?', starter: 'I would like to see',
+    { id: 'history-renaissance', en: 'The Renaissance', pt: 'Renascimento',
+      promptEn: 'You meet Leonardo da Vinci. What do you ask him?', promptPt: 'Você encontra Leonardo da Vinci. O que pergunta a ele?', starter: 'I want to ask',
       words: [
-        ['king', 'rei', 'A man who rules a country.', 'Homem que governa um reino.', 'The king lived in a big palace.', 'O rei morava em um grande palácio.'],
-        ['queen', 'rainha', 'A woman who rules a country, or the wife of a king.', 'Mulher que governa um reino, ou a esposa do rei.', 'Cleopatra was a famous queen of Egypt.', 'Cleópatra foi uma famosa rainha do Egito.'],
-        ['pyramid', 'pirâmide', 'A very big old building with a point at the top.', 'Construção antiga e enorme, que termina em ponta.', 'Workers built the pyramid with heavy stones.', 'Trabalhadores construíram a pirâmide com pedras pesadas.'],
-        ['river', 'rio', 'A long line of water that goes to the sea.', 'Água que corre por um longo caminho até o mar.', 'The Nile is a very long river.', 'O Nilo é um rio muito longo.'],
-        ['gold', 'ouro', 'A yellow metal that costs a lot of money.', 'Metal amarelo e muito valioso.', 'The mask of Tutankhamun is made of gold.', 'A máscara de Tutancâmon é feita de ouro.'],
-        ['tomb', 'túmulo', 'A place for the body of a dead person.', 'Lugar onde se coloca o corpo de quem morreu.', 'They found many treasures in the tomb.', 'Encontraram muitos tesouros no túmulo.'],
+        ['painter', 'pintor, pintora', 'A person who paints pictures.', 'Pessoa que pinta quadros.', 'Leonardo was a painter and an inventor.', 'Leonardo foi pintor e inventor.'],
+        ['portrait', 'retrato', 'A picture of a person.', 'Imagem de uma pessoa, quase sempre do rosto.', 'The Mona Lisa is a small portrait.', 'A Mona Lisa é um retrato pequeno.'],
+        ['ceiling', 'teto', 'The top part of a room, over your head.', 'Parte de cima de uma sala, vista por dentro.', 'Michelangelo painted the ceiling of a chapel.', 'Michelangelo pintou o teto de uma capela.'],
+        ['sculptor', 'escultor, escultora', 'A person who makes art from stone, wood or metal.', 'Pessoa que faz arte em pedra, madeira ou metal.', 'The sculptor worked with white marble.', 'O escultor trabalhava com mármore branco.'],
+        ['merchant', 'comerciante, mercador', 'A person who buys and sells things.', 'Pessoa que compra e vende mercadorias.', 'A rich merchant paid for the painting.', 'Um comerciante rico pagou pelo quadro.'],
+        ['genius', 'gênio', 'A very, very smart person.', 'Pessoa de inteligência fora do comum.', 'People called him a genius.', 'As pessoas o chamavam de gênio.'],
       ] },
     { id: 'history-2', en: 'Brazil long ago', pt: 'O Brasil de antigamente',
       promptEn: 'Write about a part of history that you like.', promptPt: 'Escreva sobre uma parte da história de que você gosta.', starter: 'I like the history of',
@@ -132,4 +132,18 @@ const TOPICS = [
       ] },
   ] },
 ];
-if (typeof module !== 'undefined') module.exports = { TOPICS };
+// Lessons taken off the site. They are no longer offered, but the words she learned in them stay in
+// her notebook and keep coming back for review. To replace a lesson, move it here and give the new one a new id.
+const RETIRED = [
+  { topic: 'history', id: 'history-1', en: 'Ancient Egypt', pt: 'Egito Antigo',
+    promptEn: 'What would you like to see in Egypt?', promptPt: 'O que você gostaria de ver no Egito?', starter: 'I would like to see',
+    words: [
+      ['king', 'rei', 'A man who rules a country.', 'Homem que governa um reino.', 'The king lived in a big palace.', 'O rei morava em um grande palácio.'],
+      ['queen', 'rainha', 'A woman who rules a country, or the wife of a king.', 'Mulher que governa um reino, ou a esposa do rei.', 'Cleopatra was a famous queen of Egypt.', 'Cleópatra foi uma famosa rainha do Egito.'],
+      ['pyramid', 'pirâmide', 'A very big old building with a point at the top.', 'Construção antiga e enorme, que termina em ponta.', 'Workers built the pyramid with heavy stones.', 'Trabalhadores construíram a pirâmide com pedras pesadas.'],
+      ['river', 'rio', 'A long line of water that goes to the sea.', 'Água que corre por um longo caminho até o mar.', 'The Nile is a very long river.', 'O Nilo é um rio muito longo.'],
+      ['gold', 'ouro', 'A yellow metal that costs a lot of money.', 'Metal amarelo e muito valioso.', 'The mask of Tutankhamun is made of gold.', 'A máscara de Tutancâmon é feita de ouro.'],
+      ['tomb', 'túmulo', 'A place for the body of a dead person.', 'Lugar onde se coloca o corpo de quem morreu.', 'They found many treasures in the tomb.', 'Encontraram muitos tesouros no túmulo.'],
+    ] },
+];
+if (typeof module !== 'undefined') module.exports = { TOPICS, RETIRED };

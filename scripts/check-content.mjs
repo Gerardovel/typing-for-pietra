@@ -1,10 +1,10 @@
 // Checks data/lessons.js and data/grammar.js for common editing mistakes. Run: node scripts/check-content.mjs
 import { createRequire } from 'node:module';
-const { TOPICS } = createRequire(import.meta.url)('../data/lessons.js');
+const { TOPICS, RETIRED } = createRequire(import.meta.url)('../data/lessons.js');
 const { GRAMMAR, grammarOf, bare } = createRequire(import.meta.url)('../data/grammar.js');
 const problems = [], seen = new Set();
 let count = 0;
-for (const t of TOPICS) for (const l of t.lessons) {
+for (const t of [...TOPICS, ...RETIRED.map(l => ({ id: l.topic, lessons: [l] }))]) for (const l of t.lessons) {
   if (!l.id.startsWith(t.id + '-')) problems.push(`${l.id}: lesson id must start with "${t.id}-"`);
   for (const w of l.words) {
     count++;
@@ -21,5 +21,5 @@ for (const t of TOPICS) for (const l of t.lessons) {
   }
 }
 for (const id of Object.keys(GRAMMAR)) if (!seen.has(id)) problems.push(`grammar.js: "${id}" is not a lesson word`);
-console.log(problems.length ? problems.join('\n') : `OK: ${count} words in ${TOPICS.flatMap(t => t.lessons).length} lessons`);
+console.log(problems.length ? problems.join('\n') : `OK: ${count} words, ${TOPICS.flatMap(t => t.lessons).length} lessons on the site, ${RETIRED.length} retired`);
 process.exit(problems.length ? 1 : 0);
