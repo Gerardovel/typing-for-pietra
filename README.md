@@ -27,6 +27,8 @@ Then open http://localhost:8000. To host it, serve this folder as it is over HTT
 | Colours and sizes | `styles.css` |
 | The drawing of Momo | `assets/` (two files, same drawing) |
 
+Before pushing any change, run `node scripts/stamp.mjs`, so browsers load the new files on a normal reload.
+
 To replace a lesson, move the old one to `RETIRED` in `data/lessons.js`. It leaves the site, but the words already learned from it stay in the notebook and in the reviews.
 
 Changing an English word in `data/lessons.js` also resets its progress, because the word is its own id.
