@@ -17,7 +17,13 @@ function matchWords(target, said) {
   for (let i = 0, j = 0; i < n && j < m;) if (a[i] === b[j]) { hit[i] = true; i++; j++; } else if (t[i + 1][j] >= t[i][j + 1]) i++; else j++;
   return hit;
 }
-const marked = (target, said) => { const hit = matchWords(target, said); return target.split(' ').map((w, i) => `<span class="${hit[i] ? 'ok' : 'miss'}">${esc(w)}</span>`).join(' '); };
+// An example sentence whose words explain their grammar when pointed at or tapped.
+// inner(word, i) returns the HTML of a word; focus is off where Tab would get in the way of typing.
+function sentence(w, { inner = esc, cls = () => '', gap = ' ', focus = true } = {}) {
+  const notes = grammarOf(w.id);
+  return w.exEn.split(' ').map((x, i) => `<span class="${notes ? 'g ' : ''}${cls(i)}"${notes ? ` data-w="${esc(w.id)}" data-i="${i}"${focus ? ' role="button" tabindex="0"' : ''}` : ''}>${inner(x, i)}</span>`).join(gap);
+}
+const marked = (w, said) => { const hit = matchWords(w.exEn, said); return sentence(w, { cls: i => hit[i] ? 'ok' : 'miss' }); };
 
 // ---------- shared pieces ----------
 const listen = (text, label = 'Ouvir') => Speech.canListen ? `<span class="listen"><button class="soft" data-say="${esc(text)}">${label}</button><button class="soft" data-say="${esc(text)}" data-slow="1">Devagar</button></span>` : '';
@@ -97,7 +103,7 @@ function meet(l, box) {
   const show = () => {
     const w = l.words[i]; Store.learn(w);
     box.innerHTML = `${counter(i, l.words.length)}<article class="card"><h2 lang="en">${esc(w.en)}</h2><p class="pt">${esc(w.pt)}</p>${listen(w.en)}
-      <dl><dt>Em inglês</dt><dd lang="en">${esc(w.defEn)}</dd><dt>Em português</dt><dd>${esc(w.defPt)}</dd><dt>Exemplo</dt><dd><span lang="en">${esc(w.exEn)}</span><br>${esc(w.exPt)}</dd></dl>${listen(w.exEn, 'Ouvir o exemplo')}</article>
+      <dl><dt>Em inglês</dt><dd lang="en">${esc(w.defEn)}</dd><dt>Em português</dt><dd>${esc(w.defPt)}</dd><dt>Exemplo</dt><dd><span lang="en">${sentence(w)}</span><br>${esc(w.exPt)}</dd></dl>${listen(w.exEn, 'Ouvir o exemplo')}</article>
       <p class="row"><button class="button" id="next">${i + 1 < l.words.length ? 'Próxima palavra' : 'Terminar'}</button>${i ? '<button class="button second" id="back">Voltar</button>' : ''}</p>`;
     $('#next').onclick = () => { if (++i < l.words.length) show(); else finished(l, 'meet', '<p>Estas palavras já estão no seu caderno. A primeira revisão é amanhã.</p>'); };
     if (i) $('#back').onclick = () => { i--; show(); };
@@ -122,13 +128,13 @@ function typing(l, box) {
   const show = () => {
     const w = l.words[i], goal = w.exEn;
     let start = 0, before = '';
-    box.innerHTML = `${counter(i, l.words.length)}<p class="sentence" lang="en" aria-label="${esc(goal)}"></p><p class="pt">${esc(w.exPt)}</p>${listen(goal)}
+    box.innerHTML = `${counter(i, l.words.length)}<p class="sentence" lang="en" aria-label="${esc(goal)}">${sentence(w, { focus: false, gap: '<span data-k> </span>', inner: x => [...x].map(c => `<span data-k>${esc(c)}</span>`).join('') })}</p><p class="pt">${esc(w.exPt)}</p>${listen(goal)}
       <label for="typed">Digite a frase em inglês</label><input id="typed" ${TYPED}><p id="hint"></p><div id="board"></div>
       <p class="row"><button class="button second" id="skip">Pular esta frase</button><button class="button second" id="kb"></button></p>`;
     const input = $('#typed');
     const draw = () => {
       const v = input.value;
-      $('.sentence').innerHTML = [...goal].map((c, k) => `<span class="${k < v.length ? (v[k] === c ? 'ok' : 'bad') : k === v.length ? 'now' : ''}">${esc(c)}</span>`).join('');
+      box.querySelectorAll('.sentence [data-k]').forEach((c, k) => { c.className = k < v.length ? (v[k] === goal[k] ? 'ok' : 'bad') : k === v.length ? 'now' : ''; });
       const wrong = [...v].findIndex((c, k) => c !== goal[k]), ch = goal[v.length];
       $('#hint').innerHTML = wrong >= 0 ? 'Apague com Backspace até a letra em vermelho.' : `Próxima tecla: <b>${keyHint(ch)}</b>`;
       $('#board').innerHTML = D().keyboard ? keyboard(wrong >= 0 ? '' : ch) : '';
@@ -168,7 +174,7 @@ function askWord(w, box, top, done) {
   const input = $('#word'); input.focus({ preventScroll: true });
   const close = (kind, result, extra) => {
     box.querySelectorAll('#f button,#f input,#hintb,#give').forEach(b => b.disabled = true);
-    feedback(kind, `<p class="answerword" lang="en">${esc(w.en)}</p>${extra}${w.exEn ? `<p><span lang="en">${esc(w.exEn)}</span><br>${esc(w.exPt)}</p>` : ''}<button class="button" id="next">Continuar</button>`);
+    feedback(kind, `<p class="answerword" lang="en">${esc(w.en)}</p>${extra}${w.exEn ? `<p><span lang="en">${sentence(w)}</span><br>${esc(w.exPt)}</p>` : ''}<button class="button" id="next">Continuar</button>`);
     $('#next').onclick = () => done(result); $('#next').focus();
     Speech.say(w.en);
   };
@@ -202,7 +208,7 @@ function speaking(l, box) {
   let i = 0, works = Boolean(Speech.Recognition);
   const show = () => {
     const w = l.words[i];
-    box.innerHTML = `${counter(i, l.words.length)}<p class="sentence" lang="en">${esc(w.exEn)}</p><p class="pt">${esc(w.exPt)}</p>${listen(w.exEn)}
+    box.innerHTML = `${counter(i, l.words.length)}<p class="sentence" lang="en">${sentence(w)}</p><p class="pt">${esc(w.exPt)}</p>${listen(w.exEn)}
       ${works ? '<p class="row"><button class="button" id="mic">Falar agora</button></p>' : '<p class="note">O microfone não está disponível aqui. Ouça a frase, repita em voz alta e compare você mesma. No Chrome, no Edge ou no Safari, com o microfone liberado, eu consigo ouvir você.</p>'}
       <div id="feedback" aria-live="polite"></div><p class="row"><button class="button ${works ? 'second' : ''}" id="next">${works ? 'Próxima frase' : 'Consegui dizer'}</button></p>`;
     $('#next').onclick = () => { Speech.stop(); if (++i < l.words.length) show(); else finished(l, 'speak', '<p>Você falou inglês em voz alta. Essa é a parte que mais custa começar.</p>'); };
@@ -217,7 +223,7 @@ function speaking(l, box) {
         if (r.error === 'denied') { works = false; return show(); }
         if (r.error) return feedback('bad', `<p>${r.error === 'silence' ? 'Não ouvi nada. Chegue mais perto do microfone e tente de novo.' : 'Não consegui ouvir agora. Confira a internet e tente de novo.'}</p>`);
         const all = matchWords(w.exEn, r.text).every(Boolean);
-        feedback(all ? 'good' : '', `${bubble(Coach.say(all ? 'spoke' : 'spokePart'))}<p class="compare" lang="en">${marked(w.exEn, r.text)}</p><p>Eu ouvi: <span lang="en">${esc(r.text)}</span></p>`);
+        feedback(all ? 'good' : '', `${bubble(Coach.say(all ? 'spoke' : 'spokePart'))}<p class="compare" lang="en">${marked(w, r.text)}</p><p>Eu ouvi: <span lang="en">${esc(r.text)}</span></p>`);
       });
     };
   };
@@ -233,7 +239,7 @@ function writing(l, box) {
     const t = $('#tr'); t.focus({ preventScroll: true });
     const reveal = shown => {
       const ok = !shown && same(t.value, w.exEn);
-      feedback(ok ? 'good' : '', `${ok ? bubble(Coach.say('right')) : shown ? '' : '<p>Compare com a minha frase. As palavras sublinhadas ficaram diferentes. Pode haver mais de um jeito certo de dizer.</p>'}<p class="compare" lang="en">${shown ? esc(w.exEn) : marked(w.exEn, t.value)}</p>${listen(w.exEn)}<p class="row"><button class="button" id="next">Continuar</button></p>`);
+      feedback(ok ? 'good' : '', `${ok ? bubble(Coach.say('right')) : shown ? '' : '<p>Compare com a minha frase. As palavras sublinhadas ficaram diferentes. Pode haver mais de um jeito certo de dizer.</p>'}<p class="compare" lang="en">${shown ? sentence(w) : marked(w, t.value)}</p>${listen(w.exEn)}<p class="row"><button class="button" id="next">Continuar</button></p>`);
       $('#next').onclick = () => { if (++i < set.length) translate(); else free(); };
     };
     $('#f').onsubmit = e => { e.preventDefault(); if (t.value.trim()) reveal(false); };
@@ -290,7 +296,7 @@ function review() {
     box.querySelectorAll('.answer').forEach(b => b.onclick = () => {
       const ok = options[b.dataset.k] === w;
       box.querySelectorAll('.answer').forEach(x => { x.disabled = true; if (options[x.dataset.k] === w) x.classList.add('right'); });
-      feedback(ok ? 'good' : 'bad', `${bubble(Coach.say(ok ? 'right' : 'wrong'))}<p><b lang="en">${esc(w.en)}</b>: ${esc(w.pt)}. ${esc(w.defPt)}</p>${w.exEn ? `<p><span lang="en">${esc(w.exEn)}</span><br>${esc(w.exPt)}</p>` : ''}<button class="button" id="next">Continuar</button>`);
+      feedback(ok ? 'good' : 'bad', `${bubble(Coach.say(ok ? 'right' : 'wrong'))}<p><b lang="en">${esc(w.en)}</b>: ${esc(w.pt)}. ${esc(w.defPt)}</p>${w.exEn ? `<p><span lang="en">${sentence(w)}</span><br>${esc(w.exPt)}</p>` : ''}<button class="button" id="next">Continuar</button>`);
       $('#next').onclick = () => answer(w, ok ? 'right' : 'wrong'); $('#next').focus();
     });
   };
@@ -299,7 +305,7 @@ function review() {
 
 // ---------- notebook ----------
 function notebook() {
-  main.innerHTML = `<section class="plain"><h1>Meu caderno de palavras</h1><p>Cada palavra que você conhece nas lições entra aqui. Você também pode anotar as suas.</p></section>
+  main.innerHTML = `<section class="plain"><h1>Meu caderno de palavras</h1><p>Cada palavra que você conhece nas lições entra aqui. Você também pode anotar as suas. Passe o mouse ou toque nas palavras pontilhadas para entender a gramática.</p></section>
     <section class="band"><details id="adder"><summary>Anotar uma palavra nova</summary><form id="add">
       <label for="aen">Palavra em inglês</label><input id="aen" required maxlength="60" ${TYPED}>
       <label for="apt">Em português</label><input id="apt" required maxlength="80">
@@ -315,7 +321,7 @@ function notebook() {
     const list = all.filter(w => (!q || fold(w.en + ' ' + w.pt).includes(q)) && (!t || (w.topic?.id || 'own') === t) && (!lv || Store.level(w) === lv)).sort((a, b) => a.en.localeCompare(b.en));
     $('#n').textContent = all.length ? count(list.length, 'palavra', 'palavras') : 'Seu caderno ainda está vazio. Comece por uma lição.';
     $('#list').innerHTML = list.map(w => `<article class="word" data-id="${esc(w.id)}"><div><h2 lang="en">${esc(w.en)}</h2><p class="pt">${esc(w.pt)}</p><p class="level ${Store.level(w)}">${LEVEL[Store.level(w)]}</p>${listen(w.en)}</div>
-      <div>${w.defEn ? `<p lang="en">${esc(w.defEn)}</p>` : ''}${w.defPt ? `<p>${esc(w.defPt)}</p>` : ''}${w.exEn ? `<p class="ex"><span lang="en">${esc(w.exEn)}</span><br>${esc(w.exPt)}</p>` : ''}
+      <div>${w.defEn ? `<p lang="en">${esc(w.defEn)}</p>` : ''}${w.defPt ? `<p>${esc(w.defPt)}</p>` : ''}${w.exEn ? `<p class="ex"><span lang="en">${sentence(w)}</span><br>${esc(w.exPt)}</p>` : ''}
       <label>Minha dica para lembrar<input class="tip" maxlength="200" value="${esc(D().notes[w.id])}"></label>${w.topic ? '' : '<button class="soft del">Apagar palavra</button>'}</div></article>`).join('');
     $('#list').querySelectorAll('.word').forEach(a => {
       const id = a.dataset.id;
@@ -362,10 +368,41 @@ function progress() {
   $('#ren').onsubmit = e => { e.preventDefault(); const n = $('#nm').value.trim(); if (n) { D().name = n; Store.save(); $('#msg').textContent = ''; e.target.querySelector('button').textContent = 'Salvo'; } };
 }
 
+// ---------- grammar explanations ----------
+const tip = document.getElementById('tip');
+let tipWord = null, tipTimer = 0;
+const wordAt = e => e.target.closest?.('.g');
+function showTip(el) {
+  clearTimeout(tipTimer);
+  const g = grammarOf(el.dataset.w)?.[el.dataset.i];
+  if (!g) return;
+  tipWord = el.dataset.w + el.dataset.i;
+  tip.innerHTML = `<b lang="en">${esc(g.word)}</b><span>${esc(g.text)}</span>`;
+  tip.hidden = false;
+  const r = el.getBoundingClientRect(), box = tip.getBoundingClientRect();
+  tip.style.left = `${Math.max(12, Math.min(r.left + r.width / 2 - box.width / 2, document.documentElement.clientWidth - box.width - 12))}px`;
+  tip.style.top = `${r.bottom + 8 + box.height > innerHeight && r.top > box.height + 8 ? r.top - box.height - 8 : r.bottom + 8}px`;
+}
+const hideTip = () => { clearTimeout(tipTimer); tip.hidden = true; tipWord = null; };
+const hideSoon = () => { clearTimeout(tipTimer); tipTimer = setTimeout(hideTip, 250); };
+document.addEventListener('pointerover', e => {
+  if (e.pointerType !== 'mouse') return;
+  const el = wordAt(e);
+  if (el) { if (tip.hidden || tipWord !== el.dataset.w + el.dataset.i) showTip(el); else clearTimeout(tipTimer); } else if (e.target.closest?.('#tip')) clearTimeout(tipTimer); else if (!tip.hidden) hideSoon();
+});
+// Pressing a word must not take the cursor out of the box she is typing in.
+document.addEventListener('mousedown', e => { if (wordAt(e) && document.activeElement?.matches('input,textarea')) e.preventDefault(); });
+document.addEventListener('click', e => { const el = wordAt(e); if (el) showTip(el); else if (!e.target.closest?.('#tip')) hideTip(); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') hideTip();
+  else if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('.g')) { e.preventDefault(); showTip(e.target); }
+});
+addEventListener('scroll', hideTip, { passive: true });
+
 // ---------- navigation ----------
 document.addEventListener('click', e => { const b = e.target.closest('[data-say]'); if (b) Speech.say(b.dataset.say, b.dataset.slow); });
 function route(first) {
-  Speech.stop(); if (Speech.canListen) speechSynthesis.cancel();
+  Speech.stop(); hideTip(); if (Speech.canListen) speechSynthesis.cancel();
   const h = location.hash.slice(1) || 'home', l = LESSONS.find(l => h === l.id || h.startsWith(l.id + '-'));
   const step = l && h.slice(l.id.length + 1);
   const view = l ? () => lesson(l, STEPS.some(s => s[0] === step) ? step : '') : { review, notebook, progress }[h] || home;

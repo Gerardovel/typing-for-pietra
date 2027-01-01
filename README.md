@@ -19,6 +19,7 @@ Then open http://localhost:8000. To host it, serve this folder as it is over HTT
 | To change | Edit |
 | --- | --- |
 | Lessons, words, translations | `data/lessons.js`, then run `node scripts/check-content.mjs` |
+| Grammar explanations for each word of the examples | `data/grammar.js`, then run the same check |
 | Momo's name, lines and conversations | `js/coach.js` |
 | Review timing and saved progress | `js/store.js` |
 | Voice and microphone | `js/speech.js` |
