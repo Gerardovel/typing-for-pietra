@@ -1,4 +1,4 @@
-# Typing for Pietra
+# Learning for Jane
 
 An English practice website for beginners, explained in Brazilian Portuguese. Momo, a cat tutor, remembers the words and brings them back before they are forgotten.
 

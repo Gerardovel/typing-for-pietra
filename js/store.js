@@ -1,5 +1,5 @@
 // Progress is saved in this browser only (localStorage). Nothing is sent anywhere.
-const KEY = 'typing-for-pietra.v1';
+const KEY = 'learning-for-jane.v1';
 const DAYS = [1, 2, 4, 8, 16, 35]; // days until the next review, for each level of a word
 const dateKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const today = () => dateKey(new Date());
